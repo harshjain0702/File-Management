@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: filemanagement-postgres
+    environment:
+      POSTGRES_DB: filemanagement
+      POSTGRES_USER: filemanagement
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - filemanagement-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: filemanagement-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - filemanagement-network
+
+  # File Management Application
+  app:
+    build: .
+    container_name: filemanagement-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_USERNAME: filemanagement
+      DB_PASSWORD: password
+      DB_HOST: postgres
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: mySecretKey
+      FILE_UPLOAD_DIR: /app/uploads
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - filemanagement-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  filemanagement-network:
+    driver: bridge

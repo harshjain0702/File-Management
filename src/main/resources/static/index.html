@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Management System</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📁</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <span>FileManager</span>
+            </div>
+            <div class="nav-menu" id="navMenu">
+                <a href="#" class="nav-link" onclick="showSection('dashboard')">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('files')">
+                    <i class="fas fa-file"></i> Files
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('folders')">
+                    <i class="fas fa-folder"></i> Folders
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('search')">
+                    <i class="fas fa-search"></i> Search
+                </a>
+                <div class="nav-user" id="navUser" style="display: none;">
+                    <span id="userName"></span>
+                    <button onclick="logout()" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login/Register Section -->
+    <div id="authSection" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="showAuthTab('login')">Login</button>
+                <button class="tab-btn" onclick="showAuthTab('register')">Register</button>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form">
+                <h2>Welcome Back</h2>
+                <form onsubmit="login(event)">
+                    <div class="form-group">
+                        <label for="loginUsername">Username</label>
+                        <input type="text" id="loginUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="registerForm" class="auth-form" style="display: none;">
+                <h2>Create Account</h2>
+                <form onsubmit="register(event)">
+                    <div class="form-group">
+                        <label for="regUsername">Username</label>
+                        <input type="text" id="regUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email</label>
+                        <input type="email" id="regEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regFirstName">First Name</label>
+                        <input type="text" id="regFirstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regLastName">Last Name</label>
+                        <input type="text" id="regLastName" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="main-app" style="display: none;">
+        <div class="container">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section">
+                <div class="section-header">
+                    <h1>Dashboard</h1>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <i class="fas fa-file"></i>
+                            <div class="stat-info">
+                                <h3 id="totalFiles">0</h3>
+                                <p>Total Files</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-folder"></i>
+                            <div class="stat-info">
+                                <h3 id="totalFolders">0</h3>
+                                <p>Folders</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-hdd"></i>
+                            <div class="stat-info">
+                                <h3 id="storageUsed">0 MB</h3>
+                                <p>Storage Used</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-download"></i>
+                            <div class="stat-info">
+                                <h3 id="totalDownloads">0</h3>
+                                <p>Downloads</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files Section -->
+            <div id="files" class="section" style="display: none;">
+                <div class="section-header">
+                    <h1>My Files</h1>
+                    <div class="section-actions">
+                        <button class="btn-primary" onclick="showUploadModal()">
+                            <i class="fas fa-upload"></i> Upload File
+                        </button>
+                        <button class="btn-secondary" onclick="refreshFiles()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="files-grid" id="filesGrid">
+                    <!-- Files will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Folders Section -->
+            <div id="folders" class="section" style="display: none;">
+                <div class="section-header">
+                    <h1>Folders</h1>
+                    <div class="section-actions">
+                        <button class="btn-primary" onclick="showCreateFolderModal()">
+                            <i class="fas fa-plus"></i> Create Folder
+                        </button>
+                        <button class="btn-secondary" onclick="refreshFolders()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="folders-grid" id="foldersGrid">
+                    <!-- Folders will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Search Section -->
+            <div id="search" class="section" style="display: none;">
+                <div class="section-header">
+                    <h1>Search Files</h1>
+                    <div class="search-container">
+                        <input type="text" id="searchInput" placeholder="Search files..." onkeyup="searchFiles()">
+                        <button class="btn-primary" onclick="searchFiles()">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+                <div class="search-results" id="searchResults">
+                    <!-- Search results will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Upload File</h2>
+                <span class="close" onclick="closeModal('uploadModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="uploadForm" onsubmit="uploadFile(event)">
+                    <div class="form-group">
+                        <label for="fileInput">Select File</label>
+                        <input type="file" id="fileInput" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="folderSelect">Folder (Optional)</label>
+                        <select id="folderSelect">
+                            <option value="">Root Folder</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="closeModal('uploadModal')">Cancel</button>
+                        <button type="submit" class="btn-primary">Upload</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Folder Modal -->
+    <div id="createFolderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create Folder</h2>
+                <span class="close" onclick="closeModal('createFolderModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="createFolderForm" onsubmit="createFolder(event)">
+                    <div class="form-group">
+                        <label for="folderName">Folder Name</label>
+                        <input type="text" id="folderName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="folderDescription">Description (Optional)</label>
+                        <textarea id="folderDescription" rows="3"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="closeModal('createFolderModal')">Cancel</button>
+                        <button type="submit" class="btn-primary">Create</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
